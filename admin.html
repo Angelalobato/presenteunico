@@ -1,0 +1,1198 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel Administrativo - Presentes Únicos</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --primary-color: #8a4fff;
+            --secondary-color: #ff6b8b;
+            --accent-color: #4ecdc4;
+            --dark-color: #2c3e50;
+            --light-color: #f9f9f9;
+            --gray-color: #f0f0f0;
+            --text-color: #444;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--dark-color), #34495e);
+            color: var(--text-color);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        .admin-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .admin-header {
+            background: white;
+            border-radius: 12px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: var(--shadow);
+            text-align: center;
+        }
+
+        .admin-header h1 {
+            color: var(--dark-color);
+            margin-bottom: 0.5rem;
+        }
+
+        .admin-header p {
+            color: #666;
+            margin-bottom: 1.5rem;
+        }
+
+        .back-to-store {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: var(--primary-color);
+            color: white;
+            padding: 0.7rem 1.5rem;
+            border-radius: 25px;
+            text-decoration: none;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .back-to-store:hover {
+            background: var(--secondary-color);
+            transform: translateY(-2px);
+        }
+
+        .admin-tabs {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            background: white;
+            border-radius: 12px;
+            padding: 1rem;
+            box-shadow: var(--shadow);
+        }
+
+        .admin-tab {
+            padding: 1rem 2rem;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+            color: var(--text-color);
+            transition: all 0.3s ease;
+            border-radius: 8px;
+        }
+
+        .admin-tab.active {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .admin-section {
+            display: none;
+            background: white;
+            border-radius: 12px;
+            padding: 2rem;
+            box-shadow: var(--shadow);
+        }
+
+        .admin-section.active {
+            display: block;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: bold;
+            color: var(--dark-color);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 0.8rem;
+            border: 2px solid var(--gray-color);
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .btn-admin {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 0.8rem 1.5rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background 0.3s;
+        }
+
+        .btn-admin:hover {
+            background: var(--secondary-color);
+        }
+
+        .btn-danger {
+            background: #e74c3c;
+        }
+
+        .btn-danger:hover {
+            background: #c0392b;
+        }
+
+        .products-list {
+            max-height: 500px;
+            overflow-y: auto;
+            border: 1px solid var(--gray-color);
+            border-radius: 8px;
+            padding: 1rem;
+        }
+
+        .product-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem;
+            border-bottom: 1px solid var(--gray-color);
+            transition: background 0.3s ease;
+        }
+
+        .product-item:hover {
+            background: var(--gray-color);
+        }
+
+        .product-item:last-child {
+            border-bottom: none;
+        }
+
+        .product-info h4 {
+            margin-bottom: 0.5rem;
+            color: var(--dark-color);
+        }
+
+        .product-info p {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .product-image-preview {
+            width: 60px;
+            height: 60px;
+            object-fit: cover;
+            border-radius: 8px;
+            margin-right: 1rem;
+        }
+
+        .product-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .btn-sm {
+            padding: 0.4rem 0.8rem;
+            font-size: 0.8rem;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            text-align: center;
+            box-shadow: var(--shadow);
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--primary-color);
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: #666;
+        }
+
+        .empty-state i {
+            font-size: 3rem;
+            color: #ddd;
+            margin-bottom: 1rem;
+        }
+
+        /* Estilos para upload de imagem */
+        .image-upload-options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .upload-option {
+            border: 2px solid var(--gray-color);
+            border-radius: 8px;
+            padding: 1.5rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .upload-option:hover {
+            border-color: var(--primary-color);
+            background: var(--light-color);
+        }
+
+        .upload-option.active {
+            border-color: var(--primary-color);
+            background: rgba(138, 79, 255, 0.1);
+        }
+
+        .upload-option i {
+            font-size: 2rem;
+            color: var(--primary-color);
+            margin-bottom: 0.5rem;
+        }
+
+        .upload-option h4 {
+            margin-bottom: 0.5rem;
+            color: var(--dark-color);
+        }
+
+        .upload-option p {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .image-preview-container {
+            margin-top: 1rem;
+        }
+
+        .image-preview {
+            width: 100%;
+            max-width: 300px;
+            height: 200px;
+            border: 2px dashed #ddd;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto;
+            overflow: hidden;
+            background: var(--light-color);
+        }
+
+        .image-preview img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: cover;
+        }
+
+        .image-preview-placeholder {
+            color: #999;
+            text-align: center;
+            padding: 1rem;
+        }
+
+        .url-input-group {
+            display: none;
+        }
+
+        .url-input-group.active {
+            display: block;
+        }
+
+        .file-input-group {
+            display: none;
+        }
+
+        .file-input-group.active {
+            display: block;
+        }
+
+        .url-preview {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+        }
+
+        .url-preview input {
+            flex: 1;
+        }
+
+        .test-image-btn {
+            background: var(--accent-color);
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.8rem;
+        }
+
+        .file-drop-area {
+            border: 2px dashed var(--primary-color);
+            border-radius: 8px;
+            padding: 2rem;
+            text-align: center;
+            background: rgba(138, 79, 255, 0.05);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 0.5rem;
+        }
+
+        .file-drop-area:hover {
+            background: rgba(138, 79, 255, 0.1);
+        }
+
+        .file-drop-area i {
+            font-size: 3rem;
+            color: var(--primary-color);
+            margin-bottom: 1rem;
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        .file-info {
+            margin-top: 0.5rem;
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        .image-sources {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+
+        .image-source-btn {
+            background: var(--gray-color);
+            border: none;
+            padding: 0.5rem;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: background 0.3s;
+        }
+
+        .image-source-btn:hover {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        @media (max-width: 768px) {
+            .admin-container {
+                padding: 1rem;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .admin-tabs {
+                flex-direction: column;
+            }
+
+            .admin-tab {
+                text-align: center;
+            }
+
+            .product-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 1rem;
+            }
+
+            .product-actions {
+                width: 100%;
+                justify-content: flex-end;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .image-upload-options {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-container">
+        <div class="admin-header">
+            <h1>Painel Administrativo</h1>
+            <p>Gerencie seus produtos e categorias</p>
+            <a href="index.html" class="back-to-store">
+                <i class="fas fa-arrow-left"></i> Voltar para a Loja
+            </a>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-number" id="total-products">0</div>
+                <div class="stat-label">Total de Produtos</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="total-categories">0</div>
+                <div class="stat-label">Categorias</div>
+            </div>
+        </div>
+
+        <div class="admin-tabs">
+            <button class="admin-tab active" data-tab="products">Gerenciar Produtos</button>
+            <button class="admin-tab" data-tab="add-product">Adicionar Produto</button>
+            <button class="admin-tab" data-tab="categories">Categorias</button>
+        </div>
+
+        <!-- Seção: Gerenciar Produtos -->
+        <div class="admin-section active" id="products-section">
+            <h3>Produtos Cadastrados</h3>
+            <div class="products-list" id="products-list">
+                <!-- Lista de produtos será gerada via JavaScript -->
+            </div>
+        </div>
+
+        <!-- Seção: Adicionar Produto -->
+        <div class="admin-section" id="add-product-section">
+            <h3>Adicionar Novo Produto</h3>
+            <form id="add-product-form">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="product-title">Título do Produto</label>
+                        <input type="text" id="product-title" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="product-price">Preço (R$)</label>
+                        <input type="number" id="product-price" class="form-control" step="0.01" min="0" required>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="product-description">Descrição</label>
+                    <textarea id="product-description" class="form-control" rows="3" required></textarea>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="product-category">Categoria</label>
+                        <select id="product-category" class="form-control" required>
+                            <option value="">Selecione uma categoria</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Imagem do Produto</label>
+                        
+                        <!-- Opções de upload -->
+                        <div class="image-upload-options">
+                            <div class="upload-option active" data-option="url">
+                                <i class="fas fa-link"></i>
+                                <h4>URL da Internet</h4>
+                                <p>Cole o link de uma imagem</p>
+                            </div>
+                            <div class="upload-option" data-option="upload">
+                                <i class="fas fa-upload"></i>
+                                <h4>Upload do Computador</h4>
+                                <p>Envie uma imagem do seu PC</p>
+                            </div>
+                        </div>
+
+                        <!-- Opção 1: URL -->
+                        <div class="url-input-group active" id="url-input-group">
+                            <input type="url" id="product-image-url" class="form-control" placeholder="https://exemplo.com/imagem.jpg">
+                            <div class="url-preview">
+                                <input type="text" id="image-test-url" class="form-control" placeholder="Cole a URL aqui para testar">
+                                <button type="button" class="test-image-btn" id="test-image-btn">Testar</button>
+                            </div>
+                            
+                            <!-- Sugestões de imagens -->
+                            <div class="image-sources">
+                                <small>Imagens de exemplo:</small>
+                                <button type="button" class="image-source-btn" data-url="https://images.unsplash.com/photo-1605100804763-247f67b3557e?w=400">Bijuteria</button>
+                                <button type="button" class="image-source-btn" data-url="https://images.unsplash.com/photo-1577095726325-2d31c66ec26b?w=400">Vidro</button>
+                                <button type="button" class="image-source-btn" data-url="https://images.unsplash.com/photo-1544376664-80b17f09d399?w=400">Vela</button>
+                                <button type="button" class="image-source-btn" data-url="https://images.unsplash.com/photo-1596462502278-27bfdc403348?w=400">Caneca</button>
+                            </div>
+                        </div>
+
+                        <!-- Opção 2: Upload de arquivo -->
+                        <div class="file-input-group" id="file-input-group">
+                            <div class="file-drop-area" id="file-drop-area">
+                                <i class="fas fa-cloud-upload-alt"></i>
+                                <h4>Arraste e solte uma imagem aqui</h4>
+                                <p>ou clique para selecionar</p>
+                                <input type="file" id="product-image-file" class="file-input" accept="image/*">
+                                <div class="file-info" id="file-info">Nenhum arquivo selecionado</div>
+                            </div>
+                        </div>
+
+                        <!-- Pré-visualização -->
+                        <div class="image-preview-container">
+                            <div class="image-preview" id="image-preview">
+                                <div class="image-preview-placeholder">
+                                    <i class="fas fa-image"></i>
+                                    <p>Pré-visualização da imagem</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="product-related">Produtos Relacionados (IDs separados por vírgula)</label>
+                    <input type="text" id="product-related" class="form-control" placeholder="Ex: 1,2,3">
+                </div>
+
+                <button type="submit" class="btn-admin">Adicionar Produto</button>
+            </form>
+        </div>
+
+        <!-- Seção: Categorias -->
+        <div class="admin-section" id="categories-section">
+            <h3>Gerenciar Categorias</h3>
+            <div class="categories-list" id="categories-list">
+                <!-- Lista de categorias será gerada via JavaScript -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Carregar produtos do localStorage
+        let products = JSON.parse(localStorage.getItem('products')) || {};
+        
+        // Definição das categorias
+        const categories = {
+            'acessorios': {
+                name: 'Acessórios',
+                icon: 'fas fa-gem'
+            },
+            'decoracao': {
+                name: 'Decoração',
+                icon: 'fas fa-home'
+            },
+            'aromaterapia': {
+                name: 'Aromaterapia',
+                icon: 'fas fa-spa'
+            },
+            'cosmeticos': {
+                name: 'Cosméticos',
+                icon: 'fas fa-pump-soap'
+            },
+            'utilidades': {
+                name: 'Utilidades',
+                icon: 'fas fa-utensils'
+            },
+            'kits': {
+                name: 'Kits Presente',
+                icon: 'fas fa-gift'
+            }
+        };
+
+        // Elementos DOM
+        const adminTabs = document.querySelectorAll('.admin-tab');
+        const adminSections = document.querySelectorAll('.admin-section');
+        const productsList = document.getElementById('products-list');
+        const categoriesList = document.getElementById('categories-list');
+        const addProductForm = document.getElementById('add-product-form');
+        const productCategorySelect = document.getElementById('product-category');
+        const totalProductsElement = document.getElementById('total-products');
+        const totalCategoriesElement = document.getElementById('total-categories');
+        const imagePreview = document.getElementById('image-preview');
+        const uploadOptions = document.querySelectorAll('.upload-option');
+        const urlInputGroup = document.getElementById('url-input-group');
+        const fileInputGroup = document.getElementById('file-input-group');
+        const productImageUrl = document.getElementById('product-image-url');
+        const imageTestUrlInput = document.getElementById('image-test-url');
+        const testImageBtn = document.getElementById('test-image-btn');
+        const fileDropArea = document.getElementById('file-drop-area');
+        const productImageFile = document.getElementById('product-image-file');
+        const fileInfo = document.getElementById('file-info');
+        const imageSourceBtns = document.querySelectorAll('.image-source-btn');
+
+        // Variáveis globais
+        let currentUploadMethod = 'url';
+        let currentImageData = null;
+
+        // Inicializar painel
+        document.addEventListener('DOMContentLoaded', () => {
+            initializeAdminPanel();
+            loadProductsList();
+            loadCategoriesList();
+            updateStats();
+
+            // Tabs do painel administrativo
+            adminTabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    const tabId = tab.getAttribute('data-tab');
+                    
+                    // Remover classe active de todas as tabs e sections
+                    adminTabs.forEach(t => t.classList.remove('active'));
+                    adminSections.forEach(s => s.classList.remove('active'));
+                    
+                    // Adicionar classe active à tab e section clicada
+                    tab.classList.add('active');
+                    document.getElementById(`${tabId}-section`).classList.add('active');
+                });
+            });
+
+            // Formulário de adicionar produto
+            addProductForm.addEventListener('submit', handleAddProduct);
+
+            // Opções de upload
+            uploadOptions.forEach(option => {
+                option.addEventListener('click', () => {
+                    const method = option.getAttribute('data-option');
+                    switchUploadMethod(method);
+                });
+            });
+
+            // Testar imagem por URL
+            testImageBtn.addEventListener('click', testImageUrl);
+            imageTestUrlInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    testImageUrl();
+                }
+            });
+
+            // Atualizar pré-visualização quando a URL mudar
+            productImageUrl.addEventListener('input', updateImagePreview);
+            imageTestUrlInput.addEventListener('input', updateImagePreview);
+
+            // Upload de arquivo
+            fileDropArea.addEventListener('click', () => {
+                productImageFile.click();
+            });
+
+            productImageFile.addEventListener('change', handleFileSelect);
+
+            // Arrastar e soltar
+            fileDropArea.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                fileDropArea.style.background = 'rgba(138, 79, 255, 0.2)';
+            });
+
+            fileDropArea.addEventListener('dragleave', () => {
+                fileDropArea.style.background = 'rgba(138, 79, 255, 0.05)';
+            });
+
+            fileDropArea.addEventListener('drop', (e) => {
+                e.preventDefault();
+                fileDropArea.style.background = 'rgba(138, 79, 255, 0.05)';
+                
+                const files = e.dataTransfer.files;
+                if (files.length > 0) {
+                    handleFile(files[0]);
+                }
+            });
+
+            // Botões de imagens de exemplo
+            imageSourceBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const url = btn.getAttribute('data-url');
+                    productImageUrl.value = url;
+                    imageTestUrlInput.value = url;
+                    updateImagePreview();
+                });
+            });
+        });
+
+        function switchUploadMethod(method) {
+            currentUploadMethod = method;
+            
+            // Atualizar opções ativas
+            uploadOptions.forEach(option => {
+                if (option.getAttribute('data-option') === method) {
+                    option.classList.add('active');
+                } else {
+                    option.classList.remove('active');
+                }
+            });
+
+            // Mostrar/ocultar grupos de input
+            if (method === 'url') {
+                urlInputGroup.classList.add('active');
+                fileInputGroup.classList.remove('active');
+            } else {
+                urlInputGroup.classList.remove('active');
+                fileInputGroup.classList.add('active');
+            }
+
+            // Limpar pré-visualização
+            resetImagePreview();
+        }
+
+        function handleFileSelect(e) {
+            const file = e.target.files[0];
+            if (file) {
+                handleFile(file);
+            }
+        }
+
+        function handleFile(file) {
+            // Verificar se é uma imagem
+            if (!file.type.match('image.*')) {
+                alert('Por favor, selecione apenas arquivos de imagem.');
+                return;
+            }
+
+            // Verificar tamanho do arquivo (máximo 5MB)
+            if (file.size > 5 * 1024 * 1024) {
+                alert('A imagem deve ter no máximo 5MB.');
+                return;
+            }
+
+            // Atualizar informações do arquivo
+            fileInfo.textContent = `${file.name} (${(file.size / 1024 / 1024).toFixed(2)} MB)`;
+
+            // Ler e pré-visualizar a imagem
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                currentImageData = e.target.result;
+                showImagePreview(currentImageData);
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function testImageUrl() {
+            const url = imageTestUrlInput.value.trim() || productImageUrl.value.trim();
+            if (!url) {
+                alert('Por favor, digite uma URL para testar');
+                return;
+            }
+
+            updateImagePreview(url);
+        }
+
+        function updateImagePreview() {
+            const url = productImageUrl.value.trim() || imageTestUrlInput.value.trim();
+            if (!url) {
+                resetImagePreview();
+                return;
+            }
+
+            // Verificar se a URL é válida
+            if (!isValidUrl(url)) {
+                showErrorPreview('URL inválida');
+                return;
+            }
+
+            showImagePreview(url);
+        }
+
+        function isValidUrl(string) {
+            try {
+                new URL(string);
+                return true;
+            } catch (_) {
+                return false;
+            }
+        }
+
+        function showImagePreview(src) {
+            imagePreview.innerHTML = `
+                <img src="${src}" alt="Pré-visualização" onload="handleImageLoad(this)" onerror="handleImageError(this)">
+            `;
+        }
+
+        function resetImagePreview() {
+            imagePreview.innerHTML = `
+                <div class="image-preview-placeholder">
+                    <i class="fas fa-image"></i>
+                    <p>Pré-visualização da imagem</p>
+                </div>
+            `;
+            currentImageData = null;
+        }
+
+        function showErrorPreview(message) {
+            imagePreview.innerHTML = `
+                <div class="image-preview-placeholder" style="color: #e74c3c;">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <p>${message}</p>
+                </div>
+            `;
+        }
+
+        function handleImageLoad(img) {
+            img.style.display = 'block';
+        }
+
+        function handleImageError(img) {
+            showErrorPreview('Erro ao carregar imagem');
+        }
+
+        function initializeAdminPanel() {
+            // Preencher select de categorias
+            productCategorySelect.innerHTML = '<option value="">Selecione uma categoria</option>';
+            Object.keys(categories).forEach(categoryKey => {
+                const option = document.createElement('option');
+                option.value = categoryKey;
+                option.textContent = categories[categoryKey].name;
+                productCategorySelect.appendChild(option);
+            });
+        }
+
+        function loadProductsList() {
+            if (Object.keys(products).length === 0) {
+                productsList.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-box-open"></i>
+                        <h3>Nenhum produto cadastrado</h3>
+                        <p>Adicione seu primeiro produto usando o formulário "Adicionar Produto"</p>
+                    </div>
+                `;
+                return;
+            }
+
+            productsList.innerHTML = '';
+            
+            Object.keys(products).forEach(productId => {
+                const product = products[productId];
+                const productItem = document.createElement('div');
+                productItem.className = 'product-item';
+                productItem.innerHTML = `
+                    <div style="display: flex; align-items: center;">
+                        ${product.image ? `<img src="${product.image}" alt="${product.title}" class="product-image-preview" onerror="this.style.display='none'">` : ''}
+                        <div class="product-info">
+                            <h4>${product.title}</h4>
+                            <p><strong>Preço:</strong> R$ ${product.price.toFixed(2)}</p>
+                            <p><strong>Categoria:</strong> ${categories[product.category]?.name || 'N/A'}</p>
+                            <p><strong>ID:</strong> ${productId}</p>
+                        </div>
+                    </div>
+                    <div class="product-actions">
+                        <button class="btn-admin btn-sm" onclick="editProduct('${productId}')">
+                            <i class="fas fa-edit"></i> Editar
+                        </button>
+                        <button class="btn-admin btn-danger btn-sm" onclick="deleteProduct('${productId}')">
+                            <i class="fas fa-trash"></i> Excluir
+                        </button>
+                    </div>
+                `;
+                productsList.appendChild(productItem);
+            });
+        }
+
+        function loadCategoriesList() {
+            categoriesList.innerHTML = '';
+            
+            Object.keys(categories).forEach(categoryKey => {
+                const category = categories[categoryKey];
+                const categoryItem = document.createElement('div');
+                categoryItem.className = 'product-item';
+                
+                // Contar produtos nesta categoria
+                const productsInCategory = Object.values(products).filter(
+                    product => product.category === categoryKey
+                ).length;
+                
+                categoryItem.innerHTML = `
+                    <div class="product-info">
+                        <h4><i class="${category.icon}"></i> ${category.name}</h4>
+                        <p><strong>ID:</strong> ${categoryKey}</p>
+                        <p><strong>Produtos:</strong> ${productsInCategory}</p>
+                    </div>
+                    <div class="product-actions">
+                        <button class="btn-admin btn-sm" onclick="editCategory('${categoryKey}')">
+                            <i class="fas fa-edit"></i> Editar
+                        </button>
+                    </div>
+                `;
+                categoriesList.appendChild(categoryItem);
+            });
+        }
+
+        function updateStats() {
+            const totalProducts = Object.keys(products).length;
+            const totalCategories = Object.keys(categories).length;
+            
+            totalProductsElement.textContent = totalProducts;
+            totalCategoriesElement.textContent = totalCategories;
+        }
+
+        function handleAddProduct(e) {
+            e.preventDefault();
+            
+            const title = document.getElementById('product-title').value;
+            const price = parseFloat(document.getElementById('product-price').value);
+            const description = document.getElementById('product-description').value;
+            const category = document.getElementById('product-category').value;
+            const related = document.getElementById('product-related').value;
+            
+            // Validações básicas
+            if (!title || !price || !description || !category) {
+                alert('Por favor, preencha todos os campos obrigatórios');
+                return;
+            }
+
+            if (price <= 0) {
+                alert('O preço deve ser maior que zero');
+                return;
+            }
+
+            // Obter imagem baseado no método selecionado
+            let imageData = null;
+
+            if (currentUploadMethod === 'url') {
+                const url = productImageUrl.value.trim();
+                if (!url) {
+                    alert('Por favor, insira uma URL para a imagem');
+                    return;
+                }
+                if (!isValidUrl(url)) {
+                    alert('Por favor, insira uma URL válida para a imagem');
+                    return;
+                }
+                imageData = url;
+            } else {
+                if (!currentImageData) {
+                    alert('Por favor, selecione uma imagem para upload');
+                    return;
+                }
+                imageData = currentImageData;
+            }
+
+            // Gerar ID único para o produto
+            const productId = 'prod_' + Date.now();
+            
+            // Criar objeto do produto
+            const newProduct = {
+                title,
+                price,
+                description,
+                category,
+                image: imageData,
+                related: related ? related.split(',').map(id => id.trim()).filter(id => id) : []
+            };
+            
+            // Adicionar produto
+            products[productId] = newProduct;
+            
+            // Salvar no localStorage
+            localStorage.setItem('products', JSON.stringify(products));
+            
+            // Atualizar interface
+            loadProductsList();
+            updateStats();
+            
+            // Limpar formulário
+            addProductForm.reset();
+            resetImagePreview();
+            fileInfo.textContent = 'Nenhum arquivo selecionado';
+            currentImageData = null;
+            
+            // Mostrar mensagem de sucesso
+            alert('Produto adicionado com sucesso!');
+            
+            // Voltar para a aba de gerenciamento de produtos
+            document.querySelector('[data-tab="products"]').click();
+        }
+
+        function editProduct(productId) {
+            const product = products[productId];
+            
+            // Preencher formulário com dados do produto
+            document.getElementById('product-title').value = product.title;
+            document.getElementById('product-price').value = product.price;
+            document.getElementById('product-description').value = product.description;
+            document.getElementById('product-category').value = product.category;
+            document.getElementById('product-related').value = product.related.join(', ');
+            
+            // Configurar imagem
+            if (product.image.startsWith('data:')) {
+                // É uma imagem em base64 (upload)
+                switchUploadMethod('upload');
+                currentImageData = product.image;
+                showImagePreview(product.image);
+                fileInfo.textContent = 'Imagem do produto';
+            } else {
+                // É uma URL
+                switchUploadMethod('url');
+                productImageUrl.value = product.image;
+                imageTestUrlInput.value = product.image;
+                updateImagePreview();
+            }
+            
+            // Mudar para aba de adicionar produto
+            document.querySelector('[data-tab="add-product"]').click();
+            
+            // Alterar o comportamento do formulário para edição
+            const originalSubmit = addProductForm.onsubmit;
+            addProductForm.onsubmit = function(e) {
+                e.preventDefault();
+                
+                const title = document.getElementById('product-title').value;
+                const price = parseFloat(document.getElementById('product-price').value);
+                const description = document.getElementById('product-description').value;
+                const category = document.getElementById('product-category').value;
+                const related = document.getElementById('product-related').value;
+                
+                // Validações
+                if (!title || !price || !description || !category) {
+                    alert('Por favor, preencha todos os campos obrigatórios');
+                    return;
+                }
+
+                if (price <= 0) {
+                    alert('O preço deve ser maior que zero');
+                    return;
+                }
+
+                // Obter imagem
+                let imageData = null;
+                if (currentUploadMethod === 'url') {
+                    const url = productImageUrl.value.trim();
+                    if (!url) {
+                        alert('Por favor, insira uma URL para a imagem');
+                        return;
+                    }
+                    if (!isValidUrl(url)) {
+                        alert('Por favor, insira uma URL válida para a imagem');
+                        return;
+                    }
+                    imageData = url;
+                } else {
+                    if (!currentImageData) {
+                        alert('Por favor, selecione uma imagem para upload');
+                        return;
+                    }
+                    imageData = currentImageData;
+                }
+
+                // Atualizar produto
+                products[productId] = {
+                    title,
+                    price,
+                    description,
+                    category,
+                    image: imageData,
+                    related: related ? related.split(',').map(id => id.trim()).filter(id => id) : []
+                };
+                
+                // Salvar no localStorage
+                localStorage.setItem('products', JSON.stringify(products));
+                
+                // Atualizar interface
+                loadProductsList();
+                updateStats();
+                
+                // Restaurar comportamento original do formulário
+                addProductForm.onsubmit = originalSubmit;
+                
+                // Limpar formulário
+                addProductForm.reset();
+                resetImagePreview();
+                fileInfo.textContent = 'Nenhum arquivo selecionado';
+                currentImageData = null;
+                
+                alert('Produto atualizado com sucesso!');
+                document.querySelector('[data-tab="products"]').click();
+            };
+            
+            // Alterar texto do botão
+            const submitButton = addProductForm.querySelector('button[type="submit"]');
+            submitButton.textContent = 'Atualizar Produto';
+        }
+
+        function deleteProduct(productId) {
+            if (confirm('Tem certeza que deseja excluir este produto?')) {
+                delete products[productId];
+                localStorage.setItem('products', JSON.stringify(products));
+                loadProductsList();
+                updateStats();
+                alert('Produto excluído com sucesso!');
+            }
+        }
+
+        function editCategory(categoryKey) {
+            const newName = prompt('Novo nome para a categoria:', categories[categoryKey].name);
+            
+            if (newName && newName.trim() !== '') {
+                categories[categoryKey].name = newName.trim();
+                loadCategoriesList();
+                initializeAdminPanel(); // Atualizar select de categorias
+                alert('Categoria atualizada com sucesso!');
+            }
+        }
+
+        // Adicionar alguns produtos de exemplo se estiver vazio
+        function addSampleProducts() {
+            if (Object.keys(products).length === 0) {
+                const sampleProducts = {
+                    'prod_1': {
+                        title: 'Pulseira de Prata',
+                        price: 89.90,
+                        description: 'Linda pulseira de prata 925 com detalhes em pedras naturais.',
+                        category: 'acessorios',
+                        image: 'https://images.unsplash.com/photo-1611591437281-460bfbe1220a?w=400',
+                        related: ['prod_2', 'prod_3']
+                    },
+                    'prod_2': {
+                        title: 'Difusor de Ambiente',
+                        price: 45.50,
+                        description: 'Difusor de aromas com óleos essenciais naturais.',
+                        category: 'aromaterapia',
+                        image: 'https://images.unsplash.com/photo-1608571423902-0a96f2a4b9da?w=400',
+                        related: ['prod_1']
+                    }
+                };
+                
+                products = sampleProducts;
+                localStorage.setItem('products', JSON.stringify(products));
+                loadProductsList();
+                updateStats();
+            }
+        }
+
+        // Inicializar com alguns produtos de exemplo (opcional)
+        // addSampleProducts();
+    </script>
+</body>
+</html>
